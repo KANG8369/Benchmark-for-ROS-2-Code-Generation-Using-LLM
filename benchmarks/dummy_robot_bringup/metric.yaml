@@ -8,28 +8,35 @@ metrics:
   pass_criteria:
     - id: FR-1-PC-1
       text: >-
-        At least one bringup launch description is installed into the package
-        share directory.
+        At least one bringup launch description is available from the installed
+        package.
     - id: FR-1-PC-2
       text: >-
         Every provided bringup launch starts the map server,
         robot_state_publisher, joint-state publisher, and laser publisher.
 
 - id: FR-2
-  text: Every provided bringup launch passes a packaged single-RRBot URDF as the robot
-    description parameter for the robot state publisher.
+  text: >-
+    Every provided bringup launch passes the packaged single-RRBot URDF to
+    robot_state_publisher as robot_description. The model accepts joint states
+    for single_rrbot_joint1 and single_rrbot_joint2 and connects the
+    single_rrbot_hokuyo_link laser frame to the robot TF tree.
   pass_criteria:
     - id: FR-2-PC-1
       text: >-
-        The package provides a valid single-RRBot URDF.
+        The package provides the single-RRBot URDF used by the bringup launches.
     - id: FR-2-PC-2
       text: >-
-        Every provided bringup launch passes the packaged single-RRBot URDF
-        to robot_state_publisher as robot_description.
+        Every supplied bringup launch passes this model to robot_state_publisher
+        as robot_description.
     - id: FR-2-PC-3
       text: >-
-        The packaged single-RRBot URDF is installed into the package share
-        directory and is available to the launch descriptions.
+        The packaged model accepts joint states for single_rrbot_joint1 and
+        single_rrbot_joint2.
+    - id: FR-2-PC-4
+      text: >-
+        The model connects the single_rrbot_hokuyo_link laser frame to the robot
+        through its kinematic tree.
 
 - id: FR-3
   text: The Python bringup launch additionally starts RViz2 with the packaged RViz
@@ -40,8 +47,9 @@ metrics:
         The Python bringup launch starts an rviz2 node.
     - id: FR-3-PC-2
       text: >-
-        Rviz2 receives the path to the package-provided RViz configuration.
+        The RViz2 instance started by the Python bringup launch uses the
+        package-provided RViz configuration.
     - id: FR-3-PC-3
       text: >-
-        The RViz configuration directory is installed into the package share
-        directory.
+        The packaged RViz configuration is available to the Python bringup
+        launch.

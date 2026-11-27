@@ -2,33 +2,29 @@ package_name: dummy_map_server
 
 metrics:
 - id: FR-1
-  text: The dummy_map_server node continuously publishes a world-frame nav_msgs/msg/OccupancyGrid
-    with fixed geometry, initially unknown cells, and a moving occupied and free-cell
-    pattern.
+  text: >-
+    The dummy_map_server node continuously publishes a world-frame
+    nav_msgs/msg/OccupancyGrid with fixed geometry. Across successive maps, free
+    (0) and occupied (100) cells form a moving pattern against an unknown (-1)
+    background. The first published map may already contain the pattern.
   pass_criteria:
     - id: FR-1-PC-1
       text: >-
-        The node publishes nav_msgs/msg/OccupancyGrid messages through its
-        map output.
+        The node repeatedly publishes nav_msgs/msg/OccupancyGrid messages.
     - id: FR-1-PC-2
       text: >-
-        The occupancy grid uses the world frame.
+        The grid header identifies the world frame.
     - id: FR-1-PC-3
       text: >-
-        Occupancy-grid cells are initialized as unknown.
+        The geometry of the published grids, including resolution, dimensions,
+        and origin, remains fixed.
     - id: FR-1-PC-4
       text: >-
-        Occupied and free cells are updated to form a moving map pattern.
+        Background cells have value -1.
     - id: FR-1-PC-5
       text: >-
-        Each map receives a current timestamp.
-    - id: FR-1-PC-6
-      text: >-
-        Map messages are published repeatedly.
-    - id: FR-1-PC-7
-      text: >-
-        The occupancy grid uses fixed nonzero resolution and dimensions, a
-        consistent origin, and a data array sized to its declared geometry.
+        Across a sequence of published grids, cells with values 0 and 100 form a
+        moving pattern.
 
 - id: FR-2
   text: The node retains its latest map publication so compatible subscribers that

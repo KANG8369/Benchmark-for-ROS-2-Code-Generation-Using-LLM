@@ -25,29 +25,28 @@ metrics:
         Published images use the configured frame identifier.
 
 - id: FR-2
-  text: The cam2image node horizontally flips subsequently published images when it
-    receives a true std_msgs/msg/Bool command on its flip_image subscription.
+  text: >-
+    The most recent std_msgs/msg/Bool received on flip_image controls subsequent
+    images: true enables horizontal reflection and false restores the original
+    orientation.
   pass_criteria:
     - id: FR-2-PC-1
       text: >-
-        Cam2image subscribes to flip_image using std_msgs/msg/Bool.
+        The image-flip control accepts std_msgs/msg/Bool commands on flip_image.
     - id: FR-2-PC-2
       text: >-
-        The most recently received Bool value controls horizontal flipping of
-        subsequent images.
+        When the latest command is true, subsequent published images are
+        reflected horizontally relative to their input content.
     - id: FR-2-PC-3
       text: >-
-        Subsequent images are flipped horizontally when that state is true.
+        When the latest command becomes false, subsequent published images use
+        their unflipped orientation.
 
 - id: FR-3
   text: The cam2image node skips publication for a timer iteration when no camera
     frame is available.
   pass_criteria:
     - id: FR-3-PC-1
-      text: >-
-        Camera capture success and frame validity are checked before image
-        construction.
-    - id: FR-3-PC-2
       text: >-
         No image is published for an iteration in which no valid camera frame
         is available.
@@ -80,11 +79,8 @@ metrics:
         Showimage creates an image subscription using the configured QoS.
     - id: FR-5-PC-2
       text: >-
-        Requested QoS reliability and history settings are validated.
-    - id: FR-5-PC-3
-      text: >-
         Supported incoming image data is converted for display.
-    - id: FR-5-PC-4
+    - id: FR-5-PC-3
       text: >-
         Image display occurs only when display output is enabled.
 
@@ -95,18 +91,18 @@ metrics:
   pass_criteria:
     - id: FR-6-PC-1
       text: >-
-        A public ROSCvMatContainer and rclcpp type adapter are declared.
+        The exported ROSCvMatContainer utility provides public conversion
+        between OpenCV matrices and sensor_msgs Image messages.
     - id: FR-6-PC-2
       text: >-
         Owned, referenced, and copied matrix access modes are exposed.
     - id: FR-6-PC-3
       text: >-
-        Deep conversion to sensor_msgs/msg/Image preserves dimensions,
-        encoding, data, and the ROS header.
+        Conversion to a sensor_msgs Image preserves the image content, its
+        representation, and its ROS header.
     - id: FR-6-PC-4
       text: >-
-        The public headers and image_tools library target are installed and
-        exported.
+        Package consumers can access the exported ROSCvMatContainer utility.
 
 - id: FR-7
   text: The exported image type adapter raises an error for unsupported OpenCV matrix

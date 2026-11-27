@@ -2,40 +2,47 @@ package_name: turtlebot3_automatic_parking
 
 metrics:
 - id: FR-1
-  text: The node uses laser scans and odometry to identify a reflective parking spot
-    and calculate a maneuver toward it.
+  text: >-
+    The node identifies a reflective parking marker from a contiguous group of
+    laser returns with valid ranges and elevated intensities relative to the
+    surrounding surface. It uses the marker geometry and robot odometry to
+    calculate a maneuver toward the associated parking bay.
   pass_criteria:
     - id: FR-1-PC-1
       text: >-
-        Reflective LaserScan regions are identified and converted into
-        parking-spot geometry.
+        Marker detection uses laser intensity evidence to distinguish reflective
+        returns from the surrounding surface.
     - id: FR-1-PC-2
       text: >-
-        Scan and odometry state feed the parking controller's maneuver
-        decisions.
+        A contiguous group of reflective returns with valid ranges determines
+        the estimated marker geometry.
     - id: FR-1-PC-3
       text: >-
-        Sensed parking geometry and robot pose are used to maneuver toward
-        the spot.
+        The estimated marker geometry and robot odometry are both used to
+        calculate the maneuver toward the associated bay.
 
 - id: FR-2
-  text: The node republishes every received laser scan on /scan_spot and marks the
-    detected parking spot's start, center, and end measurements when available.
+  text: >-
+    The node republishes every input scan on /scan_spot. When a reflective
+    interval is detected, the output identifies its first, central, and last
+    scan samples in a machine-readable form and preserves the remaining scan
+    data. With no detection, the output carries no spot marks.
   pass_criteria:
     - id: FR-2-PC-1
       text: >-
-        Every received LaserScan has its input fields copied into the
-        republished scan.
+        Every received scan is republished on /scan_spot, including scans
+        without a detection.
     - id: FR-2-PC-2
       text: >-
-        The copied scan is published on /scan_spot.
+        When an interval is detected, its first, central, and last sample
+        positions are identifiable in the republished scan.
     - id: FR-2-PC-3
       text: >-
-        The republished scan marks the detected spot's start, center, and end
-        measurements in a consistent machine-readable form.
+        When an interval is marked, scan data outside the modifications that
+        identify the marked samples are preserved.
     - id: FR-2-PC-4
       text: >-
-        Scans are still republished when no parking spot is available.
+        A scan without a detected interval is republished without spot marks.
 
 - id: FR-3
   text: The node publishes /cmd_vel velocity commands to rotate, position, reorient,
@@ -43,31 +50,32 @@ metrics:
   pass_criteria:
     - id: FR-3-PC-1
       text: >-
-        Rotation stages produce angular geometry_msgs/msg/Twist commands.
+        Velocity commands published on /cmd_vel command rotation for the
+        rotation and reorientation portions of the maneuver.
     - id: FR-3-PC-2
       text: >-
-        Translation stages produce linear geometry_msgs/msg/Twist commands.
+        Velocity commands published on /cmd_vel position the robot and command
+        reverse motion into the detected spot.
     - id: FR-3-PC-3
       text: >-
-        Each non-terminal controller iteration publishes the Twist selected
-        by its current stage on /cmd_vel.
+        The /cmd_vel commands implement the required rotation, positioning,
+        reorientation, and reverse maneuver.
 
 - id: FR-4
-  text: The node publishes a zero velocity command and an Empty reset request on /reset
-    at parking maneuver reset points.
+  text: >-
+    Before the positioning translation and again at the final parking stop, the
+    node publishes a zero Twist followed by a std_msgs/msg/Empty odometry-reset
+    request on /reset.
   pass_criteria:
     - id: FR-4-PC-1
       text: >-
-        Every maneuver reset point publishes a Twist with zero linear and
-        angular velocity.
+        Before positioning translation begins, the node publishes a Twist with
+        zero linear and angular velocity, then a std_msgs/msg/Empty request on
+        /reset.
     - id: FR-4-PC-2
       text: >-
-        Every maneuver reset point publishes a std_msgs/msg/Empty reset
-        notification.
-    - id: FR-4-PC-3
-      text: >-
-        Required maneuver transitions and completion perform both the stop and
-        reset publications.
+        At the final parking stop, the node publishes a Twist with zero linear
+        and angular velocity, then a std_msgs/msg/Empty request on /reset.
 
 - id: FR-5
   text: The node reports repeated unsuccessful parking-spot searches and continues
@@ -83,22 +91,19 @@ metrics:
         repeated failure instead of terminating.
 
 - id: FR-6
-  text: The node terminates after successful parking following its final stop and
-    reset request.
+  text: >-
+    During the final reversing maneuver, the node uses valid rear clearance from
+    the laser scan to determine when the parking end condition is reached. On
+    completion it issues the final stop and reset, then exits normally.
   pass_criteria:
     - id: FR-6-PC-1
       text: >-
-        The controller detects arrival at the final parking position.
+        The completion decision uses valid rear-clearance measurements during
+        the final reverse approach.
     - id: FR-6-PC-2
       text: >-
-        Successful parking completion is reported.
-    - id: FR-6-PC-3
-      text: >-
-        The robot is stopped and odometry is reset at completion.
-    - id: FR-6-PC-4
-      text: >-
-        Completion transitions the controller out of continued maneuver
-        execution.
+        Reaching the clearance-based end condition leads to the final stop and
+        reset before normal exit.
 
 - id: FR-7
   text: The node rejects startup when LDS_MODEL is LDS-02 because that laser scanner
@@ -106,7 +111,8 @@ metrics:
   pass_criteria:
     - id: FR-7-PC-1
       text: >-
-        Node initialization reads the LDS_MODEL environment setting.
+        Package startup checks the LDS_MODEL setting for the unsupported LDS-02
+        configuration.
     - id: FR-7-PC-2
       text: >-
-        Initialization fails explicitly when LDS_MODEL identifies LDS-02.
+        Startup is rejected when LDS_MODEL is LDS-02.

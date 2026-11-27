@@ -11,8 +11,7 @@ metrics:
         The launch description accepts a configurable namespace input.
     - id: FR-1-PC-2
       text: >-
-        The launch description accepts a configurable component-container
-        input.
+        The launch can load the components into an existing component container.
     - id: FR-1-PC-3
       text: >-
         Debayer, mono rectify, and color rectify composable nodes are
@@ -23,31 +22,30 @@ metrics:
     - id: FR-1-PC-5
       text: >-
         The components can instead be loaded into an existing container.
-    - id: FR-1-PC-6
-      text: >-
-        The launch directory is installed into the package share directory.
 
 - id: FR-2
-  text: The public Processor utility converts supported raw mono, color, and Bayer
-    images into requested mono and color image matrices and optionally rectifies them
-    with a supplied pinhole camera model.
+  text: >-
+    The public Processor utility accepts at least mono8, bgr8, and bayer_rggb8
+    raw images. It produces requested monochrome images from those inputs, and
+    requested color images from color and Bayer inputs. Requested image products
+    can optionally be rectified using a supplied pinhole camera model.
   pass_criteria:
     - id: FR-2-PC-1
       text: >-
-        A public Processor API exposes processing flags, output storage, and
-        a process operation.
+        A package consumer can invoke the public Processor utility and request
+        image products.
     - id: FR-2-PC-2
       text: >-
-        Supported mono, color, and Bayer raw encodings are accepted.
+        For mono8, bgr8, and bayer_rggb8 input, the utility can construct the
+        requested monochrome image from the input.
     - id: FR-2-PC-3
       text: >-
-        A requested mono output product is constructed.
+        For bgr8 and bayer_rggb8 input, the utility can construct the requested
+        color image from the input.
     - id: FR-2-PC-4
       text: >-
-        A requested color output product is constructed.
-    - id: FR-2-PC-5
-      text: >-
-        Requested output products can be rectified using camera calibration.
+        Requested rectified products are computed using the supplied pinhole
+        camera model.
 
 - id: FR-3
   text: The public edge-aware debayer utilities reconstruct color image matrices from
@@ -69,7 +67,8 @@ metrics:
   pass_criteria:
     - id: FR-4-PC-1
       text: >-
-        SensorDataQoS is returned when no publisher is discovered.
+        With no known input publisher, the utility selects a sensor-data QoS
+        profile.
     - id: FR-4-PC-2
       text: >-
         Input reliability is derived to be compatible with the discovered
@@ -80,31 +79,34 @@ metrics:
         publisher.
 
 - id: FR-5
-  text: The debayer component lazily processes raw images only while an output has
-    subscribers and publishes monochrome and color outputs for supported encodings
-    while rejecting malformed, ambiguous, or unsupported input encodings.
+  text: >-
+    The debayer component processes raw images only while an output has
+    subscribers. It accepts at least mono8, bgr8, and bayer_rggb8, publishes
+    requested monochrome outputs for those inputs and requested color outputs
+    for color and Bayer inputs, and rejects malformed, ambiguous, or unsupported
+    encodings.
   pass_criteria:
     - id: FR-5-PC-1
       text: >-
-        Supported Bayer input is converted and published as a requested
-        color product.
+        Raw-image processing occurs only while an output has subscribers.
     - id: FR-5-PC-2
       text: >-
-        A requested monochrome output is published for supported input
-        encodings.
+        A requested monochrome output can be published from mono8, bgr8, and
+        bayer_rggb8 inputs.
     - id: FR-5-PC-3
       text: >-
-        Malformed Bayer input is rejected without producing an output image.
+        The component publishes the requested color output for bgr8 and
+        bayer_rggb8 input.
     - id: FR-5-PC-4
       text: >-
-        Ambiguous raw color input encodings are reported explicitly.
+        Input with a malformed encoding is rejected.
     - id: FR-5-PC-5
       text: >-
-        Unsupported input encodings are reported explicitly.
+        Input with an ambiguous encoding is rejected.
     - id: FR-5-PC-6
       text: >-
-        Raw-image processing and output publication occur only while at least
-        one output has subscribers.
+        An unsupported encoding is rejected without publishing a derived image
+        from it.
 
 - id: FR-6
   text: The rectification component lazily produces a calibrated rectified image,
@@ -203,21 +205,23 @@ metrics:
         consistently.
 
 - id: FR-10
-  text: The marker-tracking component lazily detects the configured ArUco marker in
-    a camera image and publishes its estimated pose using the paired camera calibration.
+  text: >-
+    While its pose output has subscribers, the component detects the configured
+    ArUco dictionary and marker ID and publishes the marker pose in the camera
+    frame using the paired calibration and configured physical marker side
+    length. It stops marker processing when the output has no subscribers.
   pass_criteria:
     - id: FR-10-PC-1
       text: >-
-        Dictionary, marker ID, and marker size configuration is declared.
+        Marker processing stops when the pose output has no subscribers.
     - id: FR-10-PC-2
       text: >-
-        Marker detection and pose publication occur only while the pose output
-        has subscribers.
+        Detection uses the configured ArUco dictionary and selects the
+        configured marker ID.
     - id: FR-10-PC-3
       text: >-
-        The configured ArUco marker is detected and its calibrated pose is
-        estimated.
+        The marker pose is estimated from that detection, its physical side
+        length, and the paired camera calibration.
     - id: FR-10-PC-4
       text: >-
-        The estimated marker pose is published through the component's pose
-        output.
+        The published pose expresses the marker in the camera frame.

@@ -17,9 +17,11 @@ functional_requirements:
 
   - id: FR-2
     text: >-
-      The follower supports repeated waypoint-sequence loops, goal
-      cancellation, and goal preemption while processing a
-      waypoint-following request.
+      The follower traverses the waypoint sequence once and repeats it the
+      requested number of additional times. After cancellation it dispatches no
+      further waypoints for that request. After preemption it processes the
+      replacement request, and late results from the old request do not advance
+      the replacement sequence.
 
   - id: FR-3
     text: >-

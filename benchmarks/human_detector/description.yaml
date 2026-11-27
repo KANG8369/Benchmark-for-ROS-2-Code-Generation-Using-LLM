@@ -15,15 +15,18 @@ functional_requirements:
 
   - id: FR-2
     text: >-
-      The node estimates a detected person's three-dimensional position from
-      pose landmarks, depth pixels, and camera calibration when valid
-      synchronized input data is available.
+      With synchronized RGB, aligned depth, and camera calibration, the node
+      estimates the camera-relative 3D position of the midpoint between the
+      detected left and right hips. Depth at that image point is interpreted in
+      its declared physical units, and the estimated position is expressed in
+      metres.
 
   - id: FR-3
     text: >-
-      While active, the node periodically broadcasts a transform from the
-      configured camera frame to the configured detected-human frame when it
-      has a positive detected position.
+      While active and with a valid estimate at positive forward depth, the node
+      periodically broadcasts a transform from the configured camera frame to
+      the configured detected-human frame. Its translation reports forward
+      distance as x, leftward displacement as y, and zero as z, in metres.
 
   - id: FR-4
     text: >-

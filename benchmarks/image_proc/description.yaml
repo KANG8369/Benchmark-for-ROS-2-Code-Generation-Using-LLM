@@ -15,9 +15,11 @@ functional_requirements:
 
   - id: FR-2
     text: >-
-      The public Processor utility converts supported raw mono, color, and
-      Bayer images into requested mono and color image matrices and
-      optionally rectifies them with a supplied pinhole camera model.
+      The public Processor utility accepts at least mono8, bgr8, and bayer_rggb8
+      raw images. It produces requested monochrome images from those inputs, and
+      requested color images from color and Bayer inputs. Requested image
+      products can optionally be rectified using a supplied pinhole camera
+      model.
 
   - id: FR-3
     text: >-
@@ -33,10 +35,11 @@ functional_requirements:
 
   - id: FR-5
     text: >-
-      The debayer component lazily processes raw images only while an output
-      has subscribers and publishes monochrome and color outputs for
-      supported encodings while rejecting malformed, ambiguous, or
-      unsupported input encodings.
+      The debayer component processes raw images only while an output has
+      subscribers. It accepts at least mono8, bgr8, and bayer_rggb8, publishes
+      requested monochrome outputs for those inputs and requested color outputs
+      for color and Bayer inputs, and rejects malformed, ambiguous, or
+      unsupported encodings.
 
   - id: FR-6
     text: >-
@@ -65,9 +68,11 @@ functional_requirements:
 
   - id: FR-10
     text: >-
-      The marker-tracking component lazily detects the configured ArUco
-      marker in a camera image and publishes its estimated pose using the
-      paired camera calibration.
+      While its pose output has subscribers, the component detects the
+      configured ArUco dictionary and marker ID and publishes the marker pose in
+      the camera frame using the paired calibration and configured physical
+      marker side length. It stops marker processing when the output has no
+      subscribers.
 
 target_environment: >-
   A calibrated monocular-camera image-processing pipeline.

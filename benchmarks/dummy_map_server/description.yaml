@@ -9,8 +9,9 @@ functional_requirements:
   - id: FR-1
     text: >-
       The dummy_map_server node continuously publishes a world-frame
-      nav_msgs/msg/OccupancyGrid with fixed geometry, initially unknown
-      cells, and a moving occupied and free-cell pattern.
+      nav_msgs/msg/OccupancyGrid with fixed geometry. Across successive maps,
+      free (0) and occupied (100) cells form a moving pattern against an unknown
+      (-1) background. The first published map may already contain the pattern.
 
   - id: FR-2
     text: >-

@@ -11,8 +11,8 @@ metrics:
         distortion data used for marker pose estimation.
     - id: FR-1-PC-2
       text: >-
-        The camera-information subscription is destroyed after the first
-        calibration is accepted.
+        After accepting the first calibration, the tracker stops subscribing to
+        further calibration updates.
 
 - id: FR-2
   text: The tracker ignores compressed images and reports missing calibration until
@@ -25,22 +25,30 @@ metrics:
         reported.
 
 - id: FR-3
-  text: For every detected DICT_5X5_250 ArUco marker in a calibrated image, the tracker
-    estimates its pose using the configured marker size and broadcasts a timestamped
-    transform from the camera frame to that marker's dynamic frame.
+  text: >-
+    For every detected DICT_5X5_250 marker, the tracker uses the accepted camera
+    calibration and configured physical marker side length to broadcast its
+    camera-to-marker transform. Each marker ID maps to a distinct child frame,
+    and the transform carries the source image timestamp. The installed launch
+    exposes the marker side length in metres.
   pass_criteria:
     - id: FR-3-PC-1
       text: >-
-        Detection uses the predefined DICT_5X5_250 ArUco dictionary.
+        Markers detected from DICT_5X5_250 are handled by the tracker.
     - id: FR-3-PC-2
       text: >-
-        Detected marker corners are pose-estimated with the configured
-        marker size and stored camera calibration.
+        Pose estimation uses the accepted camera calibration and the configured
+        physical side length of the detected marker.
     - id: FR-3-PC-3
       text: >-
-        Each detected marker produces a transform stamped with the source
-        image time from the camera frame to that marker's dynamic frame.
+        For every such detection, the tracker broadcasts a transform from the
+        camera frame to the child frame associated with the marker ID, with
+        distinct child frames for distinct IDs.
     - id: FR-3-PC-4
       text: >-
-        The installed launch exposes the marker size as a configurable value
-        and passes it to the tracker node.
+        Each broadcast marker transform uses the timestamp of the image from
+        which it was detected.
+    - id: FR-3-PC-5
+      text: >-
+        The marker side length used by the tracker is configurable in metres
+        through the installed launch.

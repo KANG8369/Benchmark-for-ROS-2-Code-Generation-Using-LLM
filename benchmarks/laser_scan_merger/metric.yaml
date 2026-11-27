@@ -12,9 +12,8 @@ metrics:
         from two through nine.
     - id: FR-1-PC-2
       text: >-
-        Every synchronized LaserScan is projected to a point cloud,
-        transformed into the merged frame, and accumulated with the other
-        inputs.
+        Projected points from every synchronized input scan are transformed into
+        the configured merged frame and contribute to the combined scan.
     - id: FR-1-PC-3
       text: >-
         The merged points are converted to a LaserScan in the configured
@@ -39,8 +38,8 @@ metrics:
         bounds are excluded from output bins.
     - id: FR-2-PC-4
       text: >-
-        Each accepted point is assigned to its angular bin and replaces the
-        bin only when it is nearer.
+        Each configured angular bin retains the nearest valid point assigned to
+        it.
 
 - id: FR-3
   text: The node waits and retries when required transforms are unavailable, and can
@@ -49,20 +48,19 @@ metrics:
   pass_criteria:
     - id: FR-3-PC-1
       text: >-
-        Initial transforms can be reused for fixed scan frames, while moving
-        scan frames obtain refreshed transforms for each synchronized set.
+        The merger supports reuse of initial transforms for fixed frames and
+        refresh of transforms for moving frames.
     - id: FR-3-PC-2
       text: >-
-        A synchronized input set is skipped when a required transform is
-        unavailable, allowing a later set to retry.
+        When a required transform is unavailable, the merger waits and retries
+        obtaining a usable transform.
 
 - id: FR-4
   text: The node suppresses merged-scan publication when the output topic has no subscribers.
   pass_criteria:
     - id: FR-4-PC-1
       text: >-
-        No merged scan is produced or published while the output has no
-        subscribers.
+        No merged scan is published while the output has no subscribers.
 
 - id: FR-5
   text: The node refuses to initialize scan synchronization when fewer than two or
@@ -70,12 +68,12 @@ metrics:
   pass_criteria:
     - id: FR-5-PC-1
       text: >-
-        More than nine configured scan topics produce an error and prevent
-        scan synchronization from being initialized.
+        With more than nine configured scan inputs, scan synchronization is not
+        initialized.
     - id: FR-5-PC-2
       text: >-
-        Fewer than two configured scan topics produce an error and prevent
-        scan synchronization from being initialized.
+        With fewer than two configured scan inputs, scan synchronization is not
+        initialized.
 
 - id: FR-6
   text: When fewer QoS policies than scan topics are provided, the node fills missing
@@ -88,20 +86,27 @@ metrics:
         configured scan topic has a policy.
     - id: FR-6-PC-2
       text: >-
-        Excess policies do not create extra subscribers, while each in-range
-        policy selects reliable or best-effort delivery for its scan topic.
+        QoS entries beyond the configured scan-input count are ignored.
 
 - id: FR-7
-  text: The provided launch files host the merger component in a component container
-    selected by a robot-specific configuration directory, and the demo launch also
-    starts RViz and attempts looping playback of its demo bag.
+  text: >-
+    Each supplied launch hosts the merger component in a component container and
+    loads the merger parameters from the selected robot-specific configuration
+    directory. The demo launch also starts RViz with the packaged visualization
+    configuration and attempts looping playback of the packaged demo bag.
   pass_criteria:
     - id: FR-7-PC-1
       text: >-
-        The standard launch starts a ROS 2 component container, loads the
-        merger component, and supplies the selected robot-specific
-        configuration.
+        Each supplied merger launch hosts the merger component in a component
+        container.
     - id: FR-7-PC-2
       text: >-
-        The demo launch adds RViz with the packaged configuration and
-        attempts looping playback of the packaged demo bag.
+        Each supplied merger launch supplies the merger parameters from the
+        selected robot-specific configuration directory.
+    - id: FR-7-PC-3
+      text: >-
+        The demo launch starts RViz with the packaged visualization
+        configuration.
+    - id: FR-7-PC-4
+      text: >-
+        The demo launch attempts to play the packaged demo bag in a loop.

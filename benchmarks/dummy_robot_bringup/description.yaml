@@ -15,8 +15,10 @@ functional_requirements:
 
   - id: FR-2
     text: >-
-      Every provided bringup launch passes a packaged single-RRBot URDF as the
-      robot description parameter for the robot state publisher.
+      Every provided bringup launch passes the packaged single-RRBot URDF to
+      robot_state_publisher as robot_description. The model accepts joint states
+      for single_rrbot_joint1 and single_rrbot_joint2 and connects the
+      single_rrbot_hokuyo_link laser frame to the robot TF tree.
 
   - id: FR-3
     text: >-

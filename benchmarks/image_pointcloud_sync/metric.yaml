@@ -25,8 +25,8 @@ metrics:
         the accepted image and point-cloud pair.
     - id: FR-2-PC-2
       text: >-
-        The node copies both accepted messages, changes both copied header
-        stamps to the common timestamp, and publishes both copies.
+        Both published copies carry the common timestamp and preserve all
+        remaining contents of their respective input messages.
 
 - id: FR-3
   text: The node uses sensor-data QoS for both configurable input subscriptions and both
@@ -34,8 +34,8 @@ metrics:
   pass_criteria:
     - id: FR-3-PC-1
       text: >-
-        Both input topic names and both synchronized-output topic names are
-        independently configurable.
+        The image and point-cloud input and synchronized-output topics are
+        configurable.
     - id: FR-3-PC-2
       text: >-
         Both typed input subscribers and both typed output publishers use
@@ -52,9 +52,8 @@ metrics:
         queue size, and maximum synchronization interval.
     - id: FR-4-PC-2
       text: >-
-        The launch description starts the package executable under the
-        synchronizer node name and forwards all six launch configurations as
-        parameters.
+        The launch starts the standalone synchronizer executable and forwards
+        the topic and synchronization argument values as node parameters.
 
 - id: FR-5
   text: The package makes the synchronizer available as both a composable ROS 2 component
@@ -70,5 +69,5 @@ metrics:
         load it.
     - id: FR-5-PC-3
       text: >-
-        An installed standalone executable instantiates the synchronizer
-        outside a component container.
+        The installed standalone executable runs the synchronizer without
+        requiring a caller-provided component container.

@@ -8,9 +8,10 @@ intent:
 functional_requirements:
   - id: FR-1
     text: >-
-      The converter publishes an XYZRGB PointCloud2 constructed from
-      approximately synchronized supported depth and RGB images using
-      received depth-camera calibration.
+      The converter accepts approximately synchronized, aligned depth and RGB
+      images, supporting at least 16UC1 depth in millimetres and 32FC1 depth in
+      metres. Using the depth-camera calibration, it publishes XYZ coordinates
+      in metres with the color of the corresponding RGB pixel in a PointCloud2.
 
   - id: FR-2
     text: >-

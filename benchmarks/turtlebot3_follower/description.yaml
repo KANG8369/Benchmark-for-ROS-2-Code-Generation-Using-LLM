@@ -23,9 +23,11 @@ functional_requirements:
 
   - id: FR-3
     text: >-
-      Each follower node repeatedly resolves the leader base pose in the
-      follower base frame and submits a two-pose FollowPath goal to the
-      corresponding controller.
+      Each follower repeatedly resolves its immediate predecessor’s base
+      position in its own base frame and submits a two-pose FollowPath goal to
+      its own controller. The path is expressed in the follower base frame and
+      ends at the resolved predecessor position. Subsequent goals reflect
+      changes in that position.
 
   - id: FR-4
     text: >-

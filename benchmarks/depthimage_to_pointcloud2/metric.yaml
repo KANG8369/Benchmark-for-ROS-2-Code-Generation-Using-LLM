@@ -2,20 +2,31 @@ package_name: depthimage_to_pointcloud2
 
 metrics:
 - id: FR-1
-  text: The converter publishes an XYZRGB PointCloud2 constructed from approximately
-    synchronized supported depth and RGB images using received depth-camera calibration.
+  text: >-
+    The converter accepts approximately synchronized, aligned depth and RGB
+    images, supporting at least 16UC1 depth in millimetres and 32FC1 depth in
+    metres. Using the depth-camera calibration, it publishes XYZ coordinates in
+    metres with the color of the corresponding RGB pixel in a PointCloud2.
   pass_criteria:
     - id: FR-1-PC-1
       text: >-
-        Depth and RGB images are accepted and processed as approximate-time
-        synchronized pairs.
+        Aligned RGB and depth images are processed as approximate-time pairs.
     - id: FR-1-PC-2
       text: >-
-        Camera calibration and supported depth encodings drive XYZRGB point
-        generation.
+        The 16UC1 depth path interprets samples as millimetres and produces
+        metric coordinates.
     - id: FR-1-PC-3
       text: >-
-        The completed XYZRGB PointCloud2 is published.
+        The 32FC1 depth path interprets samples as metres and preserves that
+        scale.
+    - id: FR-1-PC-4
+      text: >-
+        Depth-camera calibration and the depth pixel location determine the
+        projected XYZ coordinates.
+    - id: FR-1-PC-5
+      text: >-
+        The published PointCloud2 associates each valid XYZ point with color
+        from the corresponding aligned RGB pixel.
 
 - id: FR-2
   text: The converter withholds point-cloud output until camera information is available
@@ -24,16 +35,14 @@ metrics:
   pass_criteria:
     - id: FR-2-PC-1
       text: >-
-        Point-cloud conversion returns without publishing until camera
-        information has been received.
+        No point cloud is published before camera information is available.
     - id: FR-2-PC-2
       text: >-
-        RGB conversion failure is logged and causes the current synchronized
-        pair to be skipped.
+        When RGB conversion fails, the converter skips that synchronized pair.
     - id: FR-2-PC-3
       text: >-
-        Unsupported depth encodings are logged and skipped without
-        point-cloud publication.
+        A pair with an unsupported depth encoding produces no point-cloud
+        output.
 
 - id: FR-3
   text: The converter limits invalid and over-range depth samples by emitting quiet
@@ -60,5 +69,5 @@ metrics:
         invalid-depth handling, depth-image, and RGB-image settings.
     - id: FR-4-PC-2
       text: >-
-        The launch passes conversion parameters, remaps all configured
-        inputs, and maps pointcloud2 to /camera/pointcloud2.
+        The launched converter uses the selected input and depth-handling
+        settings and publishes its output on /camera/pointcloud2.

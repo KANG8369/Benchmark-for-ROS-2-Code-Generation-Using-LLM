@@ -2,26 +2,30 @@ package_name: wall_follower_ros2
 
 metrics:
 - id: FR-1
-  text: The controller classifies each received laser scan into five directional obstacle
-    zones and publishes Twist commands that move forward, turn left, or reverse and
-    turn according to the detected obstacle pattern.
+  text: >-
+    The controller classifies obstacles in five robot-relative zones: right,
+    front-right, front, front-left, and left. Using the configured safety
+    distance and velocity magnitudes, it commands straight forward motion when
+    all zones are clear, an in-place left turn when only the front zone is
+    blocked, and reverse motion with a left turn when all five zones are
+    blocked.
   pass_criteria:
     - id: FR-1-PC-1
       text: >-
-        Each scan is classified into five directional obstacle zones and the
-        nearest range in every zone is retained.
+        Input scan data and the configured safety distance determine the
+        obstacle classification for the five specified robot-relative zones.
     - id: FR-1-PC-2
       text: >-
-        Obstacle combinations are classified against the configured safety
-        distance into driving states.
+        When all five zones are clear, the controller commands straight forward
+        motion using the configured linear velocity magnitude.
     - id: FR-1-PC-3
       text: >-
-        Driving states produce forward, left-turn, and reverse-left Twist
-        commands using the configured velocity magnitudes.
+        When only the front zone is blocked, the controller commands an in-place
+        left turn using the configured angular velocity magnitude.
     - id: FR-1-PC-4
       text: >-
-        The selected Twist command is published after scan-derived state and
-        velocity computation.
+        When all five zones are blocked, the controller commands reverse motion
+        with a left turn using the configured velocity magnitudes.
 
 - id: FR-2
   text: The controller does not publish motion commands until it has received at least
@@ -33,8 +37,8 @@ metrics:
         the state after scan data becomes available.
     - id: FR-2-PC-2
       text: >-
-        No motion state is computed and no motion command is published before
-        the first LaserScan is received.
+        No motion command is published before the controller receives its first
+        laser scan.
 
 - id: FR-3
   text: The controller publishes a zero-valued Twist command when it receives SIGINT

@@ -19,10 +19,11 @@ functional_requirements:
 
   - id: FR-3
     text: >-
-      For every detected DICT_5X5_250 ArUco marker in a calibrated image,
-      the tracker estimates its pose using the configured marker size and
-      broadcasts a timestamped transform from the camera frame to that
-      marker's dynamic frame.
+      For every detected DICT_5X5_250 marker, the tracker uses the accepted
+      camera calibration and configured physical marker side length to broadcast
+      its camera-to-marker transform. Each marker ID maps to a distinct child
+      frame, and the transform carries the source image timestamp. The installed
+      launch exposes the marker side length in metres.
 
 target_environment: >-
   A TurtleBot3 mobile robot equipped with a calibrated RGB camera and observing ArUco markers.

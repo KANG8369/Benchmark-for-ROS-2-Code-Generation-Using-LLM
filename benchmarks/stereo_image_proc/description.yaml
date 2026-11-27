@@ -18,9 +18,12 @@ functional_requirements:
 
   - id: FR-2
     text: >-
-      The point-cloud processor publishes a dense PointCloud2 projection of
-      synchronized disparity, camera calibration, and left rectified color
-      data when an output subscriber is connected.
+      With an output subscriber and synchronized disparity, calibration, and
+      left rectified color data, the processor publishes an organized
+      PointCloud2 with one point slot per disparity pixel. Valid disparities
+      produce calibrated XYZ coordinates. Missing disparities retain their pixel
+      slots with NaN XYZ values. When RGB output is selected, point colors come
+      from the corresponding left rectified pixels.
 
   - id: FR-3
     text: >-

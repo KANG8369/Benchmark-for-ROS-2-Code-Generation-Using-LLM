@@ -9,10 +9,12 @@ intent:
 functional_requirements:
   - id: FR-1
     text: >-
-      The controller classifies each received laser scan into five
-      directional obstacle zones and publishes Twist commands that move
-      forward, turn left, or reverse and turn according to the detected
-      obstacle pattern.
+      The controller classifies obstacles in five robot-relative zones: right,
+      front-right, front, front-left, and left. Using the configured safety
+      distance and velocity magnitudes, it commands straight forward motion when
+      all zones are clear, an in-place left turn when only the front zone is
+      blocked, and reverse motion with a left turn when all five zones are
+      blocked.
 
   - id: FR-2
     text: >-

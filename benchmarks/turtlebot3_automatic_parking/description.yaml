@@ -9,14 +9,17 @@ intent:
 functional_requirements:
   - id: FR-1
     text: >-
-      The node uses laser scans and odometry to identify a reflective
-      parking spot and calculate a maneuver toward it.
+      The node identifies a reflective parking marker from a contiguous group of
+      laser returns with valid ranges and elevated intensities relative to the
+      surrounding surface. It uses the marker geometry and robot odometry to
+      calculate a maneuver toward the associated parking bay.
 
   - id: FR-2
     text: >-
-      The node republishes every received laser scan on /scan_spot and marks
-      the detected parking spot's start, center, and end measurements when
-      available.
+      The node republishes every input scan on /scan_spot. When a reflective
+      interval is detected, the output identifies its first, central, and last
+      scan samples in a machine-readable form and preserves the remaining scan
+      data. With no detection, the output carries no spot marks.
 
   - id: FR-3
     text: >-
@@ -25,8 +28,9 @@ functional_requirements:
 
   - id: FR-4
     text: >-
-      The node publishes a zero velocity command and an Empty reset request
-      on /reset at parking maneuver reset points.
+      Before the positioning translation and again at the final parking stop,
+      the node publishes a zero Twist followed by a std_msgs/msg/Empty
+      odometry-reset request on /reset.
 
   - id: FR-5
     text: >-
@@ -35,8 +39,10 @@ functional_requirements:
 
   - id: FR-6
     text: >-
-      The node terminates after successful parking following its final stop
-      and reset request.
+      During the final reversing maneuver, the node uses valid rear clearance
+      from the laser scan to determine when the parking end condition is
+      reached. On completion it issues the final stop and reset, then exits
+      normally.
 
   - id: FR-7
     text: >-

@@ -12,33 +12,40 @@ metrics:
         server and a client interface for submitting navigation requests.
     - id: FR-1-PC-2
       text: >-
-        The current indexed Cartesian pose is sent through the navigation
-        interface before the index advances.
+        Cartesian waypoint poses are dispatched to navigation in their requested
+        order.
     - id: FR-1-PC-3
       text: >-
-        The waypoint-following action publishes feedback containing the
-        active sequence index.
+        The follower reports the index of the active waypoint.
     - id: FR-1-PC-4
       text: >-
-        Failed waypoints are appended with index, pose, and error details,
-        and successful exhaustion completes the action with that result.
+        On completion, the returned result provides details identifying the
+        missed waypoints.
 
 - id: FR-2
-  text: The follower supports repeated waypoint-sequence loops, goal cancellation,
-    and goal preemption while processing a waypoint-following request.
+  text: >-
+    The follower traverses the waypoint sequence once and repeats it the
+    requested number of additional times. After cancellation it dispatches no
+    further waypoints for that request. After preemption it processes the
+    replacement request, and late results from the old request do not advance
+    the replacement sequence.
   pass_criteria:
     - id: FR-2-PC-1
       text: >-
-        After the final waypoint, the sequence restarts at index zero until
-        the requested number of loops is exhausted.
+        On an uninterrupted successful run, the sequence is traversed once plus
+        the requested number of additional traversals, preserving waypoint
+        order.
     - id: FR-2-PC-2
       text: >-
-        A cancellation request cancels navigation goals, terminates the
-        waypoint action, and returns.
+        Cancellation ends dispatch of further waypoints belonging to the
+        canceled request.
     - id: FR-2-PC-3
       text: >-
-        A preemption request accepts the pending goal, replaces the pose
-        sequence, and restarts at waypoint zero.
+        Preemption switches waypoint processing to the replacement request.
+    - id: FR-2-PC-4
+      text: >-
+        A late navigation result associated with a superseded request cannot
+        advance the replacement request.
 
 - id: FR-3
   text: The follower can either stop immediately or continue to later waypoints after
@@ -47,12 +54,12 @@ metrics:
   pass_criteria:
     - id: FR-3-PC-1
       text: >-
-        Navigation failure is recorded and either terminates immediately or
-        allows the loop to advance according to the configured failure policy.
+        After a navigation failure, the follower stops immediately or proceeds
+        to later waypoints according to its failure policy.
     - id: FR-3-PC-2
       text: >-
-        Waypoint-task failure is recorded and terminates only when the
-        configured failure policy requires it.
+        After a waypoint-task failure, the follower stops immediately or
+        proceeds to later waypoints according to its failure policy.
     - id: FR-3-PC-3
       text: >-
         Failed GPS conversion terminates conversion when the failure policy
@@ -65,17 +72,16 @@ metrics:
   pass_criteria:
     - id: FR-4-PC-1
       text: >-
-        The node exposes a GPS waypoint-following action server and creates a
-        client for the configured geographic conversion service.
+        The follower accepts GPS waypoint goals and uses the configured
+        geographic conversion service.
     - id: FR-4-PC-2
       text: >-
         Each geographic pose is submitted to the configured conversion
         service with its latitude, longitude, and altitude.
     - id: FR-4-PC-3
       text: >-
-        Successful conversions become timestamped poses in the configured
-        global frame with their original orientation and are processed by the
-        common waypoint behavior.
+        Successfully converted geographic poses are dispatched for navigation in
+        the configured global frame.
 
 - id: FR-5
   text: When activated, the follower makes its Cartesian and GPS waypoint actions
@@ -97,12 +103,11 @@ metrics:
   pass_criteria:
     - id: FR-6-PC-1
       text: >-
-        The wait plugin exposes configurable enablement and waypoint pause
-        duration settings.
+        The pause duration used by the enabled wait task is configurable.
     - id: FR-6-PC-2
       text: >-
-        An enabled wait task delays completion for the configured duration at
-        a reached waypoint and then reports success.
+        When enabled, the wait task pauses for the configured duration at each
+        reached waypoint.
 
 - id: FR-7
   text: The exported photo-at-waypoint task executor subscribes to a configured image
@@ -111,17 +116,15 @@ metrics:
   pass_criteria:
     - id: FR-7-PC-1
       text: >-
-        The photo plugin exposes configurable enablement, image input, and
-        output-directory settings and does not run when its output directory
-        cannot be created.
+        The photo task uses the configured image stream.
     - id: FR-7-PC-2
       text: >-
         When enabled, the plugin subscribes to the configured image stream and
         retains the most recently received image.
     - id: FR-7-PC-3
       text: >-
-        At each reached waypoint, the enabled plugin writes the latest image
-        into the configured output directory and reports write failure.
+        When enabled and able to create its output directory, the task saves the
+        latest available image at each reached waypoint.
 
 - id: FR-8
   text: The exported input-at-waypoint task executor waits for an empty input message
@@ -130,13 +133,12 @@ metrics:
   pass_criteria:
     - id: FR-8-PC-1
       text: >-
-        The input plugin exposes configurable enablement, input topic, and
-        timeout settings and subscribes to Empty messages on that topic.
+        At each reached waypoint, the task waits for an empty input message up
+        to the configured timeout.
     - id: FR-8-PC-2
       text: >-
-        Receipt of an Empty message confirms the waypoint task and produces
-        success when it arrives before the timeout.
+        A timely empty input message satisfies the waypoint wait condition.
     - id: FR-8-PC-3
       text: >-
-        An enabled task that receives no confirmation before timeout logs a
-        warning and reports failure.
+        If no empty input arrives before the configured timeout, the task
+        reports failure.

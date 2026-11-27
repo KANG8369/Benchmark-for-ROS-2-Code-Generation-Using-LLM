@@ -8,34 +8,47 @@ metrics:
   pass_criteria:
     - id: FR-1-PC-1
       text: >-
-        No disparity processing or publication occurs while the disparity
-        output has no subscribers.
+        With synchronized rectified monochrome images, camera calibration, and a
+        connected output subscriber, the processor publishes the calibrated
+        floating-point disparity image.
     - id: FR-1-PC-2
       text: >-
-        Left and right calibration plus supported rectified monochrome images
-        are passed to the stereo matcher to fill a DisparityImage.
+        The floating-point disparity output uses the synchronized rectified left
+        and right images and their camera calibration.
     - id: FR-1-PC-3
       text: >-
         The completed calibrated floating-point disparity image is published
         through the processor's disparity output.
 
 - id: FR-2
-  text: The point-cloud processor publishes a dense PointCloud2 projection of synchronized
-    disparity, camera calibration, and left rectified color data when an output subscriber
-    is connected.
+  text: >-
+    With an output subscriber and synchronized disparity, calibration, and left
+    rectified color data, the processor publishes an organized PointCloud2 with
+    one point slot per disparity pixel. Valid disparities produce calibrated XYZ
+    coordinates. Missing disparities retain their pixel slots with NaN XYZ
+    values. When RGB output is selected, point colors come from the
+    corresponding left rectified pixels.
   pass_criteria:
     - id: FR-2-PC-1
       text: >-
-        No point-cloud projection or publication occurs while the point-cloud
-        output has no subscribers.
+        With an output subscriber, synchronized disparity, calibration, and left
+        rectified color inputs feed the point-cloud output path.
     - id: FR-2-PC-2
       text: >-
-        The floating-point disparity image is projected through the stereo
-        camera model into dense XYZ data.
+        The published PointCloud2 is organized and retains one point slot
+        corresponding to each disparity pixel.
     - id: FR-2-PC-3
       text: >-
-        Projected XYZ values and optional left-image color are written into
-        and published as sensor_msgs/msg/PointCloud2.
+        Valid disparities are projected into XYZ coordinates using the stereo
+        calibration.
+    - id: FR-2-PC-4
+      text: >-
+        For a missing disparity, the corresponding slot is retained with NaN XYZ
+        coordinates.
+    - id: FR-2-PC-5
+      text: >-
+        When RGB output is selected, each point color comes from the
+        corresponding left rectified image pixel.
 
 - id: FR-3
   text: Both processing nodes support exact synchronization or configurable approximate
@@ -44,13 +57,14 @@ metrics:
   pass_criteria:
     - id: FR-3-PC-1
       text: >-
-        The disparity node supports exact synchronization, ordinary
-        approximate synchronization for zero tolerance, and epsilon
-        synchronization for nonzero tolerance.
+        The disparity node supports exact and configurable approximate
+        synchronization of its required inputs, with an optional timestamp
+        tolerance.
     - id: FR-3-PC-2
       text: >-
-        The point-cloud node provides the same three synchronization choices
-        for image, two camera-info, and disparity inputs.
+        The point-cloud node supports exact and configurable approximate
+        synchronization of its required inputs, with an optional timestamp
+        tolerance.
 
 - id: FR-4
   text: Both processing nodes subscribe to their source streams only while their respective
@@ -58,12 +72,12 @@ metrics:
   pass_criteria:
     - id: FR-4-PC-1
       text: >-
-        The disparity node unsubscribes from all four source streams at zero
-        consumers and resubscribes when output demand appears.
+        The disparity node stops subscribing to its source streams when its
+        output has no subscribers and subscribes as needed when demand returns.
     - id: FR-4-PC-2
       text: >-
-        The point-cloud node unsubscribes from all four source streams at zero
-        consumers and resubscribes when output demand appears.
+        The point-cloud node stops subscribing to its source streams when its
+        output has no subscribers and subscribes as needed when demand returns.
 
 - id: FR-5
   text: The disparity node supports block matching and semi-global block matching
@@ -76,12 +90,11 @@ metrics:
         semi-global block matching.
     - id: FR-5-PC-2
       text: >-
-        An unsupported stereo-algorithm selection is rejected with a reason.
+        An unsupported stereo algorithm selection is rejected.
     - id: FR-5-PC-3
       text: >-
-        Runtime parameter updates cover matching windows, search range,
-        uniqueness, texture and speckle filtering, disparity checks, and
-        SGBM smoothness and mode.
+        Matching, filtering, search-range, and smoothness settings can be
+        adjusted at runtime.
 
 - id: FR-6
   text: The point-cloud node can include RGB data or XYZ-only data and can select
@@ -93,8 +106,8 @@ metrics:
         fields.
     - id: FR-6-PC-2
       text: >-
-        A configurable compact-packing setting selects XYZRGB or XYZ field
-        layouts without alignment padding.
+        Selecting compact field packing reduces the point-cloud byte size for
+        the same points and selected fields.
 
 - id: FR-7
   text: The exported StereoProcessor utility produces selected rectified images, disparity
@@ -107,12 +120,12 @@ metrics:
         disparity, and color processing needed to produce that output.
     - id: FR-7-PC-2
       text: >-
-        Failure of required left or right monocular processing causes
-        StereoProcessor to report false.
+        StereoProcessor reports failure if required processing of a monocular
+        input fails.
     - id: FR-7-PC-3
       text: >-
-        Selected flags independently produce disparity, legacy PointCloud,
-        and PointCloud2 outputs after monocular processing succeeds.
+        The utility produces the selected disparity, legacy PointCloud, and
+        PointCloud2 outputs when their required processing succeeds.
 
 - id: FR-8
   text: The supplied launch description loads the disparity and point-cloud components
@@ -121,15 +134,13 @@ metrics:
   pass_criteria:
     - id: FR-8-PC-1
       text: >-
-        The launch defines disparity and point-cloud composable nodes with
-        the configurable namespace, parameters, and left/right remappings.
+        The supplied launch loads the disparity and point-cloud components into
+        the selected component container.
     - id: FR-8-PC-2
       text: >-
-        An empty container setting creates a new component container, while a
-        nonempty setting loads both components into the selected existing
-        container.
+        The launch can create a new component container or load both components
+        into a caller-supplied container.
     - id: FR-8-PC-3
       text: >-
-        When image processing launch is enabled, left and right image_proc
-        pipelines are included under the package namespace with their
-        configured camera namespaces and container.
+        When enabled, the launch invokes the left and right image_proc pipelines
+        under their configurable namespaces.

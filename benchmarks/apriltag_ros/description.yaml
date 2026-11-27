@@ -8,9 +8,10 @@ intent:
 functional_requirements:
   - id: FR-1
     text: >-
-      The detector accepts synchronized camera images and calibration data,
-      detects configured AprilTags, and publishes an
-      AprilTagDetectionArray containing accepted detection metadata.
+      The detector processes synchronized rectified images and camera
+      calibration and publishes an AprilTagDetectionArray with one entry per
+      accepted tag. Each entry identifies the observed tag family and ID and
+      reports its Hamming distance and decision margin.
 
   - id: FR-2
     text: >-

@@ -15,7 +15,7 @@ metrics:
         Each scan uses frame_id single_rrbot_hokuyo_link.
     - id: FR-1-PC-3
       text: >-
-        Each scan receives a current timestamp.
+        Each published LaserScan carries a timestamp.
     - id: FR-1-PC-4
       text: >-
         Every range in one scan is assigned the same value.
@@ -43,7 +43,7 @@ metrics:
         Both joints receive matching sinusoidal positions.
     - id: FR-2-PC-4
       text: >-
-        Each joint-state message receives a current timestamp.
+        Each published JointState carries a timestamp.
     - id: FR-2-PC-5
       text: >-
         Joint-state messages are published repeatedly.

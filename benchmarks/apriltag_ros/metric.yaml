@@ -2,24 +2,28 @@ package_name: apriltag_ros
 
 metrics:
 - id: FR-1
-  text: The detector accepts synchronized camera images and calibration data, detects
-    configured AprilTags, and publishes an AprilTagDetectionArray containing accepted
-    detection metadata.
+  text: >-
+    The detector processes synchronized rectified images and camera calibration
+    and publishes an AprilTagDetectionArray with one entry per accepted tag.
+    Each entry identifies the observed tag family and ID and reports its Hamming
+    distance and decision margin.
   pass_criteria:
     - id: FR-1-PC-1
       text: >-
-        Synchronized image and CameraInfo inputs are consumed together for
-        detection processing.
+        The detector processes synchronized rectified camera images and
+        calibration together.
     - id: FR-1-PC-2
       text: >-
-        Camera images are passed through the configured AprilTag detector.
+        The published AprilTagDetectionArray contains one entry per accepted
+        tag.
     - id: FR-1-PC-3
       text: >-
-        Accepted detections are converted into AprilTag detection messages.
+        Each entry carries the observed family and ID of its corresponding
+        detection.
     - id: FR-1-PC-4
       text: >-
-        An AprilTagDetectionArray containing accepted detections is
-        published.
+        Each entry carries the Hamming distance and decision margin of that same
+        detection.
 
 - id: FR-2
   text: When pose estimation is enabled and valid camera intrinsics are available,
@@ -28,12 +32,12 @@ metrics:
   pass_criteria:
     - id: FR-2-PC-1
       text: >-
-        Pose estimation is gated by its enable state and valid camera
-        intrinsics.
+        When pose estimation is enabled and valid camera intrinsics are
+        available, each accepted tag produces the required transform.
     - id: FR-2-PC-2
       text: >-
-        Tag pose is estimated from detection corners, camera intrinsics, and
-        tag size.
+        Each broadcast transform represents the pose of its accepted tag
+        relative to the image frame.
     - id: FR-2-PC-3
       text: >-
         Each transform uses the image frame as parent and a configured or
@@ -74,7 +78,7 @@ metrics:
         Startup rejects mismatched tag ID and size-list lengths.
     - id: FR-4-PC-3
       text: >-
-        Startup rejects unsupported tag families with an explicit error.
+        A startup configuration selecting an unsupported tag family is rejected.
 
 - id: FR-5
   text: Runtime updates to detector tuning, maximum Hamming distance, and profiling
@@ -100,17 +104,12 @@ metrics:
   pass_criteria:
     - id: FR-6-PC-1
       text: >-
-        The demonstration launch declares a configurable camera device
-        argument.
+        The installed demonstration launch accepts the camera-device selection
+        and uses it for the demonstration.
     - id: FR-6-PC-2
       text: >-
-        The launch composes camera input, rectification, and AprilTag
-        processing.
+        The launched camera demonstration configures the detector to receive
+        rectified imagery from the selected camera.
     - id: FR-6-PC-3
       text: >-
-        The AprilTag node receives the packaged family and tag
-        configuration.
-    - id: FR-6-PC-4
-      text: >-
-        The launch and configuration directories are installed into the
-        package share directory.
+        The camera demonstration launch is available from the installed package.

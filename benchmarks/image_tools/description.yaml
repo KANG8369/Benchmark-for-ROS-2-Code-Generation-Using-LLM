@@ -15,9 +15,9 @@ functional_requirements:
 
   - id: FR-2
     text: >-
-      The cam2image node horizontally flips subsequently published images
-      when it receives a true std_msgs/msg/Bool command on its flip_image
-      subscription.
+      The most recent std_msgs/msg/Bool received on flip_image controls
+      subsequent images: true enables horizontal reflection and false restores
+      the original orientation.
 
   - id: FR-3
     text: >-
