@@ -36,7 +36,7 @@ def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("repository", type=Path)
     parser.add_argument("--baseline-revision")
-    parser.add_argument("--expected-case-count", type=int, default=17)
+    parser.add_argument("--expected-case-count", type=int, default=21)
     args = parser.parse_args()
 
     repository = args.repository.resolve()

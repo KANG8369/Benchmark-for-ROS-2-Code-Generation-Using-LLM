@@ -1,0 +1,170 @@
+package_name: wheel_odometry
+
+metrics:
+  - id: FR-1
+    text: >-
+      The node reads sensor_msgs/msg/JointState from a configurable topic and
+      matches the two wheels by configurable left and right joint names. It
+      ignores a sample without updating or publishing odometry if either joint
+      is absent or its position is missing or non-finite.
+    pass_criteria:
+      - id: FR-1-PC-1
+        text: >-
+          The configured input topic supplies sensor_msgs/msg/JointState
+          messages.
+      - id: FR-1-PC-2
+        text: >-
+          The node selects the left and right wheel positions by their
+          configured names regardless of message order.
+      - id: FR-1-PC-3
+        text: >-
+          A missing wheel name or position prevents both an odometry update
+          and publication for that sample.
+      - id: FR-1-PC-4
+        text: >-
+          A non-finite position for either wheel prevents both an odometry
+          update and publication for that sample.
+
+  - id: FR-2
+    text: >-
+      The node uses the joint state timestamp, substituting reception time for
+      a zero stamp. The first valid sample establishes the wheel and time
+      baseline at zero displacement. Samples that do not advance time relative
+      to the last accepted sample neither change the baseline nor produce
+      odometry.
+    pass_criteria:
+      - id: FR-2-PC-1
+        text: >-
+          The sample time is the message timestamp unless it is zero, in which
+          case it is the reception time.
+      - id: FR-2-PC-2
+        text: >-
+          The first valid sample sets the wheel and time baseline without
+          introducing displacement.
+      - id: FR-2-PC-3
+        text: >-
+          Equal or earlier sample times relative to the last accepted sample
+          leave the baseline unchanged and produce no odometry.
+
+  - id: FR-3
+    text: >-
+      The node rejects a nonpositive configured wheel radius or track width at
+      startup. For successive accepted samples it converts changes in wheel
+      angles to distances using the radius, integrates their mean along the
+      robot heading to update planar position and uses right minus left
+      distance divided by track width to update yaw.
+    pass_criteria:
+      - id: FR-3-PC-1
+        text: >-
+          Startup rejects a nonpositive wheel radius or track width.
+      - id: FR-3-PC-2
+        text: >-
+          Changes in left and right wheel angles between accepted samples are
+          converted to travel distances using the configured wheel radius.
+      - id: FR-3-PC-3
+        text: >-
+          Planar position accumulates the mean wheel travel in the direction
+          of the robot heading.
+      - id: FR-3-PC-4
+        text: >-
+          Yaw accumulates the right wheel travel minus left wheel travel
+          divided by the configured track width.
+
+  - id: FR-4
+    text: >-
+      The node computes forward and yaw velocities from the mean and
+      right-minus-left difference of the wheel linear speeds, dividing the
+      difference by track width. When both angular velocities are present and
+      finite it converts them using the wheel radius. If either is missing or
+      non-finite it derives both speeds from wheel travel over elapsed sample
+      time, using zero velocities until a time interval exists.
+    pass_criteria:
+      - id: FR-4-PC-1
+        text: >-
+          When both wheel angular velocities are present and finite, the wheel
+          radius converts them to linear speeds.
+      - id: FR-4-PC-2
+        text: >-
+          If either velocity is missing or non-finite, both speeds come from
+          wheel travel over the elapsed sample interval, or are zero if no
+          interval exists.
+      - id: FR-4-PC-3
+        text: >-
+          Forward velocity is the mean wheel speed.
+      - id: FR-4-PC-4
+        text: >-
+          Yaw velocity is the right-minus-left wheel speed difference divided
+          by track width.
+
+  - id: FR-5
+    text: >-
+      For every accepted sample the node publishes nav_msgs/msg/Odometry on
+      wheel/odom with the sample time, planar position, yaw orientation,
+      forward and yaw velocities and nonzero covariance entries for those
+      quantities. Parent and child frames are configurable and default to odom
+      and base_footprint prefixed by the node namespace when present.
+    pass_criteria:
+      - id: FR-5-PC-1
+        text: >-
+          Each accepted sample produces nav_msgs/msg/Odometry on wheel/odom
+          stamped with its sample time.
+      - id: FR-5-PC-2
+        text: >-
+          The message carries the estimated planar position and yaw
+          orientation.
+      - id: FR-5-PC-3
+        text: >-
+          The message carries the estimated forward and yaw velocities.
+      - id: FR-5-PC-4
+        text: >-
+          Pose and twist covariances have nonzero entries for the reported
+          planar position, yaw and velocities.
+      - id: FR-5-PC-5
+        text: >-
+          Configurable parent and child frames default to odom and
+          base_footprint with the node namespace as a prefix when present.
+
+  - id: FR-6
+    text: >-
+      Transform broadcasting is disabled by default. When enabled, each
+      published odometry estimate also produces a TF transform with the same
+      parent frame, child frame, timestamp and pose.
+    pass_criteria:
+      - id: FR-6-PC-1
+        text: >-
+          The default configuration does not broadcast an odometry transform.
+      - id: FR-6-PC-2
+        text: >-
+          When enabled, TF accompanies each odometry estimate and matches its
+          frames, timestamp and pose.
+
+  - id: FR-7
+    text: >-
+      The reset_odometry service of type std_srvs/srv/Trigger reports success
+      and zeros the pose and velocities while keeping the last accepted wheel
+      readings and time as the baseline for subsequent motion.
+    pass_criteria:
+      - id: FR-7-PC-1
+        text: >-
+          The reset_odometry service accepts a std_srvs/srv/Trigger request
+          and reports success.
+      - id: FR-7-PC-2
+        text: >-
+          Reset clears the estimated planar position, yaw and velocities.
+      - id: FR-7-PC-3
+        text: >-
+          Subsequent motion is measured from the retained wheel readings and
+          time of the last accepted sample.
+
+  - id: FR-8
+    text: >-
+      The node warns when no joint state messages arrive for longer than a
+      configurable timeout. A nonpositive timeout disables the warning.
+    pass_criteria:
+      - id: FR-8-PC-1
+        text: >-
+          An absence of joint state messages beyond a positive configured
+          timeout produces a warning.
+      - id: FR-8-PC-2
+        text: >-
+          A zero or negative timeout disables the missing-feedback warning.

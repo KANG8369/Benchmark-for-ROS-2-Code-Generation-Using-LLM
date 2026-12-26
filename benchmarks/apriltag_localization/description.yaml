@@ -1,0 +1,80 @@
+intent:
+  package_name: apriltag_localization
+  summary: >-
+    Estimates the six-degree-of-freedom pose of a surface vessel in a surveyed
+    map of fixed AprilTags.
+  scope: >-
+    The package combines mapped tag detections with camera calibration and the
+    camera mount geometry to report the vessel pose. External systems provide
+    detections, calibration and the survey data for a deployment.
+
+functional_requirements:
+  - id: FR-1
+    text: >-
+      The installed launch starts the localizer with a bundled example YAML
+      map and accepts a replacement map path. The map groups upright tags by
+      ID under tags, with each center given by x, y and z in metres and the
+      outward normal heading theta_deg measured counterclockwise from map +X.
+      A per-tag size overrides default_tag_size for the square edge length in
+      metres.
+
+  - id: FR-2
+    text: >-
+      The localizer consumes sensor_msgs/msg/CameraInfo on /camera/camera_info
+      and apriltag_msgs/msg/AprilTagDetectionArray on /tags. It withholds pose
+      output until calibration arrives and excludes unknown tag IDs and
+      detections with decision margins below 30.
+
+  - id: FR-3
+    text: >-
+      For each mapped detection considered for pose estimation, the localizer
+      rejects a horizontal offset above a configurable maximum, measured as
+      the absolute difference between the mean corner x coordinate and the
+      principal point x coordinate divided by half the image width. It
+      estimates the tag pose in the camera frame using the calibrated
+      intrinsics, distortion, tag size and corners supplied in bottom-left,
+      bottom-right, top-right, top-left order.
+
+  - id: FR-4
+    text: >-
+      The localizer discards detections with no pose solution and selects the
+      solution with the lowest reprojection error. When a second solution
+      exists and the best error is positive, it rejects the detection if the
+      second-best error divided by the best error is below a configurable
+      minimum ratio.
+
+  - id: FR-5
+    text: >-
+      The maximum horizontal offset and minimum error ratio accept nonnegative
+      runtime updates that apply to subsequent detections. A request
+      containing a negative threshold is rejected without applying any changes
+      in that request. The map path and output frame cannot be changed at
+      runtime.
+
+  - id: FR-6
+    text: >-
+      The localizer derives the vessel pose in the map from the known tag
+      pose, the observed camera-relative tag pose and the fixed camera mount.
+      The optical center is at (0.6214, 0, 0.0528) metres in the vessel frame.
+      Camera optical axes +X, +Y and +Z point along vessel -Y, -Z and +X
+      respectively.
+
+  - id: FR-7
+    text: >-
+      When multiple tags are accepted in the same array, the localizer
+      combines orientations with decision-margin weights, treating opposite
+      quaternion signs as the same orientation. It uses that common
+      orientation to derive positions from the accepted observations and
+      combines them with normalized decision-margin weights.
+
+  - id: FR-8
+    text: >-
+      For each detection array with at least one accepted tag, the localizer
+      publishes one geometry_msgs/msg/PoseStamped on /vessel_pose containing
+      the single-tag or fused vessel position and orientation, the array
+      timestamp and the configured output frame, which defaults to map. It
+      publishes no pose for an array with no accepted tags.
+
+target_environment: >-
+  A surface vessel with a fixed forward-facing camera observing upright
+  AprilTags on the walls of a tank.

@@ -129,3 +129,16 @@ Before committing a case:
 5. Remove implementation-specific and reference-specific wording.
 6. Add a target environment only when appropriate.
 7. Run the repository FR/PC validation scripts.
+
+## Reference sources for the manipulation and localization additions
+
+The following archives preserve upstream package files at the linked commits.
+The links and dependency notes are for benchmark maintainers. Only the public
+FRs define which behavior a generated package must implement.
+
+| Case | Upstream snapshot | Reproducing the reference on Jazzy |
+| --- | --- | --- |
+| `open_manipulator_collision` | [ROBOTIS 4.1.3](https://github.com/ROBOTIS-GIT/open_manipulator/tree/86163c4fbc7d8aeee3cb05d5733cc589c51299ae/open_manipulator_collision) | The launch needs Xacro and the OMY-F3M model from `open_manipulator_description`. The model also resolves `realsense2_description` and `open_manipulator_bringup`. |
+| `open_manipulator_teleop` | [ROBOTIS 4.1.3](https://github.com/ROBOTIS-GIT/open_manipulator/tree/86163c4fbc7d8aeee3cb05d5733cc589c51299ae/open_manipulator_teleop) | Run in a terminal with joint feedback and an arm controller. Gripper models use the `control_msgs` action interface. |
+| `wheel_odometry` | [jossue-agv 6ae9a2e](https://github.com/jossue-agv/wheel_odometry/tree/6ae9a2ed54a0be6627bad4067f592e3328d1569e) | The installed node integrates wheel joint feedback relative to a local origin. Its build selects `wheel_odometry_node.cpp` and `wheel_odometry.cpp`. |
+| `apriltag_localization` | [aaronreycast 1d9e0e4](https://github.com/aaronreycast/apriltag_localization/tree/1d9e0e4a98023cd5995ea3d3fd79449d0546dc34) | The installed launch supplies a sample tag map. Supply camera calibration and detections separately. |

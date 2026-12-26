@@ -161,7 +161,13 @@ def test_resources_are_readable_through_an_in_memory_mcp_client(tmp_path: Path) 
             complete = json.loads(complete_result.contents[0].text)
             section = json.loads(section_result.contents[0].text)
 
-            assert catalog["case_count"] == 17
+            assert catalog["case_count"] == len(catalog["cases"])
+            assert {
+                "apriltag_localization",
+                "open_manipulator_collision",
+                "open_manipulator_teleop",
+                "wheel_odometry",
+            } <= {case["case_id"] for case in catalog["cases"]}
             assert complete["description"]["intent"]["package_name"] == "dummy_sensors"
             assert complete["description_sha256"] == section["description_sha256"]
             assert section["section"] == "functional_requirements"

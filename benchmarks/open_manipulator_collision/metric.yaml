@@ -1,0 +1,137 @@
+package_name: open_manipulator_collision
+
+metrics:
+  - id: FR-1
+    text: >-
+      The monitor loads a supplied URDF and selects the kinematic chain
+      between configurable base and tip links. It reports an error if it
+      cannot parse the model or obtain the requested chain.
+    pass_criteria:
+      - id: FR-1-PC-1
+        text: >-
+          The supplied URDF determines the arm model.
+      - id: FR-1-PC-2
+        text: >-
+          The configured base and tip links determine the chain used for
+          monitoring.
+      - id: FR-1-PC-3
+        text: >-
+          An unparseable model produces an error report.
+      - id: FR-1-PC-4
+        text: >-
+          Failure to obtain the selected chain produces an error report.
+
+  - id: FR-2
+    text: >-
+      For each complete sensor_msgs/msg/JointState update on
+      /leader/joint_states, the monitor matches positions by joint name
+      regardless of message order and computes link poses relative to the
+      configured base from the current joint configuration.
+    pass_criteria:
+      - id: FR-2-PC-1
+        text: >-
+          The monitor receives sensor_msgs/msg/JointState on
+          /leader/joint_states.
+      - id: FR-2-PC-2
+        text: >-
+          Joint names determine which positions belong to the moving joints,
+          independent of message order.
+      - id: FR-2-PC-3
+        text: >-
+          Each complete update determines the current link poses in the
+          configured base frame.
+
+  - id: FR-3
+    text: >-
+      The monitor represents link collision shapes as capsules placed using
+      the translation and rotation of the URDF collision origins relative to
+      the current link poses. It uses the URDF radius and length for cylinders
+      and fallback dimensions for other specified geometries.
+    pass_criteria:
+      - id: FR-3-PC-1
+        text: >-
+          The monitored collision volumes are capsules.
+      - id: FR-3-PC-2
+        text: >-
+          Each capsule follows its link pose with the translation and rotation
+          of the URDF collision origin applied.
+      - id: FR-3-PC-3
+        text: >-
+          Cylindrical collision geometry supplies the capsule radius and
+          length.
+      - id: FR-3-PC-4
+        text: >-
+          Other specified geometry types use fallback capsule dimensions.
+
+  - id: FR-4
+    text: >-
+      For each complete update, the monitor checks the following pairs with
+      available poses and publishes std_msgs/msg/Bool on /collision_flag, true
+      if any checked pair overlaps and false otherwise. Check link6 against
+      link0, link1, link2 and link3, end_effector_flange_link against link1,
+      link2, link3 and link4, link5 against link1, link2 and link3, and both
+      link4 and link3 against link1.
+    pass_criteria:
+      - id: FR-4-PC-1
+        text: >-
+          The checked pairs with available poses cover link6 against link0,
+          link1, link2 and link3.
+      - id: FR-4-PC-2
+        text: >-
+          The checked pairs with available poses cover
+          end_effector_flange_link against link1, link2, link3 and link4.
+      - id: FR-4-PC-3
+        text: >-
+          The remaining checks with available poses cover link5 against link1,
+          link2 and link3, plus link4 against link1 and link3 against link1.
+      - id: FR-4-PC-4
+        text: >-
+          Each complete update produces a std_msgs/msg/Bool on
+          /collision_flag.
+      - id: FR-4-PC-5
+        text: >-
+          The flag is true when at least one of the specified checked pairs
+          overlaps and false when none does.
+
+  - id: FR-5
+    text: >-
+      When visualization is enabled, the monitor publishes
+      visualization_msgs/msg/MarkerArray on /collision_marker in the base
+      frame, showing the monitored capsules with available poses, their link
+      names and a distinct color for links involved in collisions. Disabling
+      visualization suppresses markers while collision flags continue.
+    pass_criteria:
+      - id: FR-5-PC-1
+        text: >-
+          Enabled visualization publishes visualization_msgs/msg/MarkerArray
+          on /collision_marker in the base frame.
+      - id: FR-5-PC-2
+        text: >-
+          Markers show the monitored capsules at their available poses with
+          their link names.
+      - id: FR-5-PC-3
+        text: >-
+          Color distinguishes links involved in a collision from the other
+          displayed links.
+      - id: FR-5-PC-4
+        text: >-
+          Disabling visualization suppresses marker publication without
+          suppressing collision flags.
+
+  - id: FR-6
+    text: >-
+      The installed launch starts the monitor with the OMY-F3M description
+      expanded from the Xacro model in open_manipulator_description, selects
+      link0 as base and rh_p12_rn_base as tip, and starts with visualization
+      disabled.
+    pass_criteria:
+      - id: FR-6-PC-1
+        text: >-
+          An installed launch starts the monitor with the robot description
+          expanded from the OMY-F3M Xacro in open_manipulator_description.
+      - id: FR-6-PC-2
+        text: >-
+          The launch selects the chain from link0 to rh_p12_rn_base.
+      - id: FR-6-PC-3
+        text: >-
+          The launch disables visualization by default.

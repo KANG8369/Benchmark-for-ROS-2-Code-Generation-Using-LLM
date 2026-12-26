@@ -1,0 +1,184 @@
+package_name: apriltag_localization
+
+metrics:
+  - id: FR-1
+    text: >-
+      The installed launch starts the localizer with a bundled example YAML
+      map and accepts a replacement map path. The map groups upright tags by
+      ID under tags, with each center given by x, y and z in metres and the
+      outward normal heading theta_deg measured counterclockwise from map +X.
+      A per-tag size overrides default_tag_size for the square edge length in
+      metres.
+    pass_criteria:
+      - id: FR-1-PC-1
+        text: >-
+          The installed launch starts localization using an installed example
+          YAML map by default.
+      - id: FR-1-PC-2
+        text: >-
+          A map path supplied at launch selects the replacement map for
+          localization.
+      - id: FR-1-PC-3
+        text: >-
+          Entries under tags are matched by ID and interpreted using x, y, z
+          in metres and theta_deg as the upright tag normal heading
+          counterclockwise from map +X.
+      - id: FR-1-PC-4
+        text: >-
+          The localizer uses the tag-specific edge length in metres when
+          provided and default_tag_size otherwise.
+
+  - id: FR-2
+    text: >-
+      The localizer consumes sensor_msgs/msg/CameraInfo on /camera/camera_info
+      and apriltag_msgs/msg/AprilTagDetectionArray on /tags. It withholds pose
+      output until calibration arrives and excludes unknown tag IDs and
+      detections with decision margins below 30.
+    pass_criteria:
+      - id: FR-2-PC-1
+        text: >-
+          The localizer receives sensor_msgs/msg/CameraInfo on
+          /camera/camera_info and apriltag_msgs/msg/AprilTagDetectionArray on
+          /tags.
+      - id: FR-2-PC-2
+        text: >-
+          No pose is published before calibration is available.
+      - id: FR-2-PC-3
+        text: >-
+          Detections with IDs absent from the map are excluded.
+      - id: FR-2-PC-4
+        text: >-
+          Detections with decision margins below 30 are excluded.
+
+  - id: FR-3
+    text: >-
+      For each mapped detection considered for pose estimation, the localizer
+      rejects a horizontal offset above a configurable maximum, measured as
+      the absolute difference between the mean corner x coordinate and the
+      principal point x coordinate divided by half the image width. It
+      estimates the tag pose in the camera frame using the calibrated
+      intrinsics, distortion, tag size and corners supplied in bottom-left,
+      bottom-right, top-right, top-left order.
+    pass_criteria:
+      - id: FR-3-PC-1
+        text: >-
+          The horizontal offset is the absolute difference between mean corner
+          x and principal point x divided by half the image width.
+      - id: FR-3-PC-2
+        text: >-
+          Detections above the configured maximum horizontal offset are
+          rejected.
+      - id: FR-3-PC-3
+        text: >-
+          The camera-frame pose estimate uses the camera intrinsics and
+          distortion, physical tag size and the supplied bottom-left,
+          bottom-right, top-right, top-left corner correspondence.
+
+  - id: FR-4
+    text: >-
+      The localizer discards detections with no pose solution and selects the
+      solution with the lowest reprojection error. When a second solution
+      exists and the best error is positive, it rejects the detection if the
+      second-best error divided by the best error is below a configurable
+      minimum ratio.
+    pass_criteria:
+      - id: FR-4-PC-1
+        text: >-
+          A detection with no pose solution contributes no estimate.
+      - id: FR-4-PC-2
+        text: >-
+          The pose candidate with the lowest reprojection error is selected.
+      - id: FR-4-PC-3
+        text: >-
+          With a second solution and positive best error, a second-best to
+          best error ratio below the configured minimum excludes the
+          detection.
+
+  - id: FR-5
+    text: >-
+      The maximum horizontal offset and minimum error ratio accept nonnegative
+      runtime updates that apply to subsequent detections. A request
+      containing a negative threshold is rejected without applying any changes
+      in that request. The map path and output frame cannot be changed at
+      runtime.
+    pass_criteria:
+      - id: FR-5-PC-1
+        text: >-
+          Both thresholds can be updated at runtime to nonnegative values used
+          for subsequent detections.
+      - id: FR-5-PC-2
+        text: >-
+          A negative threshold rejects the entire update request without
+          changing either threshold.
+      - id: FR-5-PC-3
+        text: >-
+          The localizer rejects runtime changes to the map path or output
+          frame.
+
+  - id: FR-6
+    text: >-
+      The localizer derives the vessel pose in the map from the known tag
+      pose, the observed camera-relative tag pose and the fixed camera mount.
+      The optical center is at (0.6214, 0, 0.0528) metres in the vessel frame.
+      Camera optical axes +X, +Y and +Z point along vessel -Y, -Z and +X
+      respectively.
+    pass_criteria:
+      - id: FR-6-PC-1
+        text: >-
+          The vessel pose depends on both the mapped tag pose and the
+          camera-relative observation of the same tag.
+      - id: FR-6-PC-2
+        text: >-
+          The vessel pose accounts for the optical center offset of (0.6214,
+          0, 0.0528) metres in vessel coordinates.
+      - id: FR-6-PC-3
+        text: >-
+          The vessel orientation accounts for the optical axes pointing along
+          vessel -Y, -Z and +X in that order.
+
+  - id: FR-7
+    text: >-
+      When multiple tags are accepted in the same array, the localizer
+      combines orientations with decision-margin weights, treating opposite
+      quaternion signs as the same orientation. It uses that common
+      orientation to derive positions from the accepted observations and
+      combines them with normalized decision-margin weights.
+    pass_criteria:
+      - id: FR-7-PC-1
+        text: >-
+          All accepted tags in the array contribute to the combined
+          orientation with decision-margin weights.
+      - id: FR-7-PC-2
+        text: >-
+          Equivalent quaternions of opposite signs represent the same
+          orientation in fusion.
+      - id: FR-7-PC-3
+        text: >-
+          The position estimates use the common fused orientation.
+      - id: FR-7-PC-4
+        text: >-
+          Normalized decision margins weight the position estimates.
+
+  - id: FR-8
+    text: >-
+      For each detection array with at least one accepted tag, the localizer
+      publishes one geometry_msgs/msg/PoseStamped on /vessel_pose containing
+      the single-tag or fused vessel position and orientation, the array
+      timestamp and the configured output frame, which defaults to map. It
+      publishes no pose for an array with no accepted tags.
+    pass_criteria:
+      - id: FR-8-PC-1
+        text: >-
+          An array with at least one accepted tag produces exactly one
+          geometry_msgs/msg/PoseStamped on /vessel_pose.
+      - id: FR-8-PC-2
+        text: >-
+          The output contains the vessel position and orientation from the
+          single accepted tag or the fused result for multiple accepted tags.
+      - id: FR-8-PC-3
+        text: >-
+          The output uses the detection array timestamp and configured frame,
+          defaulting to map.
+      - id: FR-8-PC-4
+        text: >-
+          No pose is published when the array has no accepted tags.

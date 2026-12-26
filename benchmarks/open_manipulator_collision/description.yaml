@@ -1,0 +1,58 @@
+intent:
+  package_name: open_manipulator_collision
+  summary: >-
+    Detects self-collisions in an OMY-F3M arm from leader joint feedback and
+    optionally visualizes the monitored links.
+  scope: >-
+    The package models the arm, reports self-collision and provides a launch
+    configuration. The robot description package supplies the model, the
+    leader supplies joint states and external controllers decide how to
+    respond.
+
+functional_requirements:
+  - id: FR-1
+    text: >-
+      The monitor loads a supplied URDF and selects the kinematic chain
+      between configurable base and tip links. It reports an error if it
+      cannot parse the model or obtain the requested chain.
+
+  - id: FR-2
+    text: >-
+      For each complete sensor_msgs/msg/JointState update on
+      /leader/joint_states, the monitor matches positions by joint name
+      regardless of message order and computes link poses relative to the
+      configured base from the current joint configuration.
+
+  - id: FR-3
+    text: >-
+      The monitor represents link collision shapes as capsules placed using
+      the translation and rotation of the URDF collision origins relative to
+      the current link poses. It uses the URDF radius and length for cylinders
+      and fallback dimensions for other specified geometries.
+
+  - id: FR-4
+    text: >-
+      For each complete update, the monitor checks the following pairs with
+      available poses and publishes std_msgs/msg/Bool on /collision_flag, true
+      if any checked pair overlaps and false otherwise. Check link6 against
+      link0, link1, link2 and link3, end_effector_flange_link against link1,
+      link2, link3 and link4, link5 against link1, link2 and link3, and both
+      link4 and link3 against link1.
+
+  - id: FR-5
+    text: >-
+      When visualization is enabled, the monitor publishes
+      visualization_msgs/msg/MarkerArray on /collision_marker in the base
+      frame, showing the monitored capsules with available poses, their link
+      names and a distinct color for links involved in collisions. Disabling
+      visualization suppresses markers while collision flags continue.
+
+  - id: FR-6
+    text: >-
+      The installed launch starts the monitor with the OMY-F3M description
+      expanded from the Xacro model in open_manipulator_description, selects
+      link0 as base and rh_p12_rn_base as tip, and starts with visualization
+      disabled.
+
+target_environment: >-
+  An OMY-F3M manipulator in a leader-follower teleoperation system.

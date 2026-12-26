@@ -1,0 +1,65 @@
+intent:
+  package_name: open_manipulator_teleop
+  summary: >-
+    Lets an operator move individual arm joints and, where supported, the
+    gripper of an OpenManipulator using the keyboard.
+  scope: >-
+    The package reads keyboard input, initializes targets from joint feedback
+    and issues controller commands. Robot drivers, trajectory execution and
+    gripper actuation are external.
+
+functional_requirements:
+  - id: FR-1
+    text: >-
+      The installed package provides selectable keyboard control for
+      OpenManipulator-X (joint1 through joint4), OMX-F (joint1 through
+      joint5), OMY-3M and OMY-F3M (joint1 through joint6 on each).
+
+  - id: FR-2
+    text: >-
+      Before accepting motion commands, the controller waits for a
+      sensor_msgs/msg/JointState message on /joint_states. When all arm joints
+      are present it initializes targets by name, independent of message
+      order. On gripper models it also initializes the gripper target from
+      rh_r1_joint when supplied.
+
+  - id: FR-3
+    text: >-
+      For the available joints in order, keys 1 through 6 increase the
+      corresponding target and q, w, e, r, t and y decrease it. Each accepted
+      key changes only that target by 0.02 rad, stopping at its limit. The
+      limits are ±3.14 rad except for joints 2 through 4 of OpenManipulator-X,
+      which use ±1.5 rad.
+
+  - id: FR-4
+    text: >-
+      Each accepted arm movement publishes a
+      trajectory_msgs/msg/JointTrajectory on /arm_controller/joint_trajectory
+      with the full set of model-specific arm joint names and a trajectory
+      point containing their current target positions in matching order.
+
+  - id: FR-5
+    text: >-
+      The o and p keys open and close the gripper, respectively, with each
+      step capped at the model limits. Opening increases the target on
+      OpenManipulator-X (step 0.002, range -0.01 to 0.019) and OMX-F (step
+      0.1, range 0 to 1.1), and decreases it on OMY-F3M (step 0.1, range 0 to
+      1.1). Closing reverses each direction. OMY-3M issues no gripper
+      commands.
+
+  - id: FR-6
+    text: >-
+      For each accepted gripper command, the controller waits for the
+      /gripper_controller/gripper_cmd action server, sends the updated target
+      as a control_msgs/action/GripperCommand goal with maximum effort 10 and
+      waits for the goal submission response before handling the next key.
+
+  - id: FR-7
+    text: >-
+      The controller limits consecutive keyboard motion commands to a minimum
+      interval of 0.02 seconds and lets the operator end the session with
+      Escape or a keyboard interrupt.
+
+target_environment: >-
+  An interactive terminal controlling an OpenManipulator-X, OMX-F, OMY-3M or
+  OMY-F3M arm.

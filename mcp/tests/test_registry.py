@@ -74,7 +74,7 @@ def test_catalog_discovers_all_repository_cases() -> None:
 
     assert registry.case_ids == expected_ids
     catalog = registry.catalog_resource()
-    assert catalog["case_count"] == len(expected_ids) == 17
+    assert catalog["case_count"] == len(expected_ids) == 21
     assert len(catalog["snapshot_sha256"]) == 64
 
 

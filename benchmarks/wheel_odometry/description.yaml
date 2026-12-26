@@ -1,0 +1,71 @@
+intent:
+  package_name: wheel_odometry
+  summary: >-
+    Estimates a differential-drive robot's planar pose and velocity relative
+    to its odometry origin from wheel joint feedback.
+  scope: >-
+    The package integrates wheel feedback, publishes odometry and optionally
+    broadcasts the corresponding transform. External drivers supply wheel
+    measurements. Global localization and motor control are external.
+
+functional_requirements:
+  - id: FR-1
+    text: >-
+      The node reads sensor_msgs/msg/JointState from a configurable topic and
+      matches the two wheels by configurable left and right joint names. It
+      ignores a sample without updating or publishing odometry if either joint
+      is absent or its position is missing or non-finite.
+
+  - id: FR-2
+    text: >-
+      The node uses the joint state timestamp, substituting reception time for
+      a zero stamp. The first valid sample establishes the wheel and time
+      baseline at zero displacement. Samples that do not advance time relative
+      to the last accepted sample neither change the baseline nor produce
+      odometry.
+
+  - id: FR-3
+    text: >-
+      The node rejects a nonpositive configured wheel radius or track width at
+      startup. For successive accepted samples it converts changes in wheel
+      angles to distances using the radius, integrates their mean along the
+      robot heading to update planar position and uses right minus left
+      distance divided by track width to update yaw.
+
+  - id: FR-4
+    text: >-
+      The node computes forward and yaw velocities from the mean and
+      right-minus-left difference of the wheel linear speeds, dividing the
+      difference by track width. When both angular velocities are present and
+      finite it converts them using the wheel radius. If either is missing or
+      non-finite it derives both speeds from wheel travel over elapsed sample
+      time, using zero velocities until a time interval exists.
+
+  - id: FR-5
+    text: >-
+      For every accepted sample the node publishes nav_msgs/msg/Odometry on
+      wheel/odom with the sample time, planar position, yaw orientation,
+      forward and yaw velocities and nonzero covariance entries for those
+      quantities. Parent and child frames are configurable and default to odom
+      and base_footprint prefixed by the node namespace when present.
+
+  - id: FR-6
+    text: >-
+      Transform broadcasting is disabled by default. When enabled, each
+      published odometry estimate also produces a TF transform with the same
+      parent frame, child frame, timestamp and pose.
+
+  - id: FR-7
+    text: >-
+      The reset_odometry service of type std_srvs/srv/Trigger reports success
+      and zeros the pose and velocities while keeping the last accepted wheel
+      readings and time as the baseline for subsequent motion.
+
+  - id: FR-8
+    text: >-
+      The node warns when no joint state messages arrive for longer than a
+      configurable timeout. A nonpositive timeout disables the warning.
+
+target_environment: >-
+  A differential-drive mobile robot with left and right wheel position
+  feedback.

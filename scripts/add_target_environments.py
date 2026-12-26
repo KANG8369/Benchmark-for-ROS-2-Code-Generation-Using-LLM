@@ -9,6 +9,10 @@ import yaml
 
 
 TARGET_ENVIRONMENTS = {
+    "apriltag_localization": (
+        "A surface vessel with a fixed forward-facing camera observing upright "
+        "AprilTags on the walls of a tank."
+    ),
     "apriltag_ros": "A calibrated monocular camera system observing AprilTags.",
     "depthimage_to_pointcloud2": (
         "An RGB-D camera system providing aligned depth and color images with "
@@ -26,6 +30,13 @@ TARGET_ENVIRONMENTS = {
         "connected through TF."
     ),
     "nav2_waypoint_follower": "A Nav2-enabled mobile robot.",
+    "open_manipulator_collision": (
+        "An OMY-F3M manipulator in a leader-follower teleoperation system."
+    ),
+    "open_manipulator_teleop": (
+        "An interactive terminal controlling an OpenManipulator-X, OMX-F, OMY-3M "
+        "or OMY-F3M arm."
+    ),
     "stereo_image_proc": "A calibrated stereo-camera processing system.",
     "turtlebot3_aruco_tracker": (
         "A TurtleBot3 mobile robot equipped with a calibrated RGB camera and "
@@ -42,6 +53,9 @@ TARGET_ENVIRONMENTS = {
     ),
     "wall_follower_ros2": (
         "A differential-drive mobile robot equipped with a 2D lidar."
+    ),
+    "wheel_odometry": (
+        "A differential-drive mobile robot with left and right wheel position feedback."
     ),
 }
 
